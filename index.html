@@ -32,10 +32,18 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwroSC2E0YFZ2tKP66Iravp3bNeH11wjwmaGLPy9cRep48MMaXDGl__2K0YFRF0F0uv/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwroSC2E0YFZ2tKP66Iravp3bNeH11wjwmaGLPy9cRep48MMaXDG1__2K0YFRF0F0uv/exec';
     const form = document.getElementById('staffForm');
+    const nameInput = document.getElementById('name');
+    const commentInput = document.getElementById('comment');
     const btn = document.getElementById('submitBtn');
     const msg = document.getElementById('msg');
+
+    // Load saved name on page open
+    const savedName = localStorage.getItem('staffName');
+    if (savedName) {
+      nameInput.value = savedName;
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -43,13 +51,19 @@
       btn.textContent = 'Sending...';
       msg.textContent = '';
 
+      // Save the name for future submissions on this device
+      const currentName = nameInput.value.trim();
+      localStorage.setItem('staffName', currentName);
+
       try {
         await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
           body: new FormData(form)
         });
-        form.reset();
+        // Only clear the comment box, keep the name
+        commentInput.value = '';
+        commentInput.focus();
         msg.style.color = '#137333';
         msg.textContent = 'Submitted! Thank you.';
       } catch (err) {
