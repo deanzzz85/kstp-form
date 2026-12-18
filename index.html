@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Submission</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 24px auto; padding: 0 16px; background: #f8f9fa; color: #1a1a1a; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 1.3rem; }
+    label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.95rem; }
+    input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    textarea { min-height: 110px; resize: vertical; }
+    button { width: 100%; margin-top: 18px; padding: 12px; background: #1a73e8; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #9aa0a6; }
+    #msg { margin-top: 14px; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Staff Submission</h2>
+    <form id="staffForm">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required placeholder="Your name">
+
+      <label for="comment">Comment</label>
+      <textarea id="comment" name="comment" required placeholder="Write your comment here..."></textarea>
+
+      <button type="submit" id="submitBtn">Submit</button>
+      <div id="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwroSC2E0YFZ2tKP66Iravp3bNeH11wjwmaGLPy9cRep48MMaXDGl__2K0YFRF0F0uv/exec';
+    const form = document.getElementById('staffForm');
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      msg.textContent = '';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: new FormData(form)
+        });
+        form.reset();
+        msg.style.color = '#137333';
+        msg.textContent = 'Submitted! Thank you.';
+      } catch (err) {
+        msg.style.color = '#c5221f';
+        msg.textContent = 'Could not send. Please try again.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+      }
+    });
+  </script>
+</body>
+</html>
