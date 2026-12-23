@@ -18,6 +18,7 @@
     #commentsList { list-style: none; padding: 0; margin: 0; }
     #commentsList li { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 0.95rem; white-space: pre-wrap; word-wrap: break-word; }
     #commentsList li:last-child { border-bottom: none; }
+    #commentsList li.completed { opacity: 0.6; }
     .empty { color: #5f6368; font-style: italic; font-size: 0.9rem; }
   </style>
 </head>
@@ -58,7 +59,7 @@
       nameInput.value = savedName;
     }
 
-    // Fetch and safely display comments (text only, no names/timestamps)
+    // Fetch and safely display comments with cell formatting
     async function loadComments() {
       try {
         const res = await fetch(SCRIPT_URL);
@@ -73,9 +74,27 @@
           return;
         }
 
-        data.comments.forEach(text => {
+        data.comments.forEach(item => {
           const li = document.createElement('li');
-          li.textContent = text;
+          li.textContent = item.text;
+
+          if (item.line === 'line-through') {
+            li.style.textDecoration = 'line-through';
+            li.classList.add('completed');
+          } else if (item.line === 'underline') {
+            li.style.textDecoration = 'underline';
+          }
+
+          if (item.weight === 'bold') {
+            li.style.fontWeight = 'bold';
+          }
+          if (item.style === 'italic') {
+            li.style.fontStyle = 'italic';
+          }
+          if (item.color && item.color !== '#000000') {
+            li.style.color = item.color;
+          }
+
           commentsList.appendChild(li);
         });
       } catch (err) {
@@ -87,7 +106,6 @@
       }
     }
 
-    // Load comments on initial page open
     loadComments();
 
     form.addEventListener('submit', async (e) => {
@@ -109,7 +127,6 @@
         commentInput.focus();
         msg.style.color = '#137333';
         msg.textContent = 'Submitted! Thank you.';
-        // Refresh the comments list right after submitting
         setTimeout(loadComments, 800);
       } catch (err) {
         msg.style.color = '#c5221f';
